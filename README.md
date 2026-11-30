@@ -3,6 +3,7 @@
 [![Python](https://img.shields.io/badge/Python-3.x-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Streamlit](https://img.shields.io/badge/Streamlit-Web_App-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io/)
 [![Sentence Transformers](https://img.shields.io/badge/NLP-Sentence--BERT-6C63FF)](https://www.sbert.net/)
+[![Tests](https://github.com/alitopraktug/hiresense-ai/actions/workflows/tests.yml/badge.svg)](https://github.com/alitopraktug/hiresense-ai/actions/workflows/tests.yml)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 **HireSense AI** is an explainable NLP application for semantic resume analysis.
@@ -152,13 +153,20 @@ Career-alignment results represent evidence found in the resume. They are not hi
 ```text
 hiresense-ai/
 │
-├── main.py                 # Streamlit web interface
+├── app.py                  # Streamlit web interface
+├── cli.py                  # Command-line interface
+├── build_skill.py          # Packages the agent skill zip
 ├── analyzer.py             # Semantic matching and career analysis
 ├── resume_parser.py        # PDF/TXT parsing and resume extraction
 ├── skill_database.py       # Skills, sections and career profiles
 ├── scoring.py              # Explainable 100-point scoring engine
 ├── report_generator.py     # JSON, TXT and CSV report generation
+├── skill/SKILL.md          # Agent skill definition
+├── data/                   # Sample resume and job description
+├── tests/                  # pytest suite
+├── .github/workflows/      # CI: tests + skill build
 ├── requirements.txt
+├── requirements-dev.txt
 ├── README.md
 ├── LICENSE
 └── .gitignore
@@ -204,7 +212,7 @@ pip install -r requirements.txt
 ## Run the Application
 
 ```bash
-streamlit run main.py
+streamlit run app.py
 ```
 
 Open the local address shown in the terminal, usually:
@@ -214,6 +222,58 @@ http://localhost:8501
 ```
 
 The Sentence Transformer model is downloaded during the first resume–job analysis and then cached by Streamlit.
+
+---
+
+## Command-Line Usage
+
+The analysis engine also runs without the web interface. The CLI needs no ML
+dependencies: resume–job similarity falls back to a deterministic TF-IDF
+cosine score unless `--semantic` is passed.
+
+```bash
+# 100-point CV review
+python cli.py review --resume data/sample_resume.txt
+
+# Resume–job match, JSON output
+python cli.py match --resume data/sample_resume.txt --job data/sample_job_description.txt --format json
+
+# Use Sentence-BERT instead of TF-IDF
+python cli.py match --resume cv.pdf --job job.txt --semantic
+```
+
+---
+
+## Use as an AI Agent Skill
+
+HireSense ships as a [SKILL.md](skill/SKILL.md) skill for AI coding agents
+such as Claude Code, Codex and Cursor. The agent runs the scoring engine and
+turns the results into concrete, resume-specific advice.
+
+Build the package:
+
+```bash
+python build_skill.py   # -> dist/hiresense-skill.zip
+```
+
+Unzip it into your agent's skills directory (for Claude Code:
+`~/.claude/skills/hiresense-resume-analyzer/`) and ask, for example:
+*"Review my CV at ~/cv.pdf"* or *"How well does my resume fit this job posting?"*
+
+The skill uses only the Python standard library (plus `pypdf` for PDF resumes).
+Every CI run also builds the zip as a downloadable artifact.
+
+---
+
+## Testing
+
+```bash
+pip install -r requirements-dev.txt
+pytest -q
+```
+
+Tests cover parsing, the scoring rubric, resume–job matching, the CLI, and the
+packaged skill running in isolation.
 
 ---
 
@@ -291,7 +351,6 @@ This makes the output easier to understand, verify, and improve.
 - Role-specific scoring profiles
 - Multilingual resume analysis
 - Configurable scoring weights
-- Automated test coverage
 - GitHub portfolio quality analysis
 - Model comparison experiments
 - Streamlit Community Cloud deployment

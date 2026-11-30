@@ -7,8 +7,6 @@ import re
 from pathlib import Path
 from typing import Any
 
-from pypdf import PdfReader
-
 from skill_database import ACTION_VERBS, SECTION_ALIASES, SKILL_CATEGORIES
 
 
@@ -53,6 +51,8 @@ def extract_text_from_uploaded_file(uploaded_file: Any) -> str:
 
 def _extract_pdf_text(raw_bytes: bytes) -> str:
     """Extract text from PDF bytes."""
+    from pypdf import PdfReader
+
     try:
         reader = PdfReader(io.BytesIO(raw_bytes))
 
@@ -267,7 +267,9 @@ def extract_measurable_achievements(text: str) -> list[str]:
     """Find lines that contain measurable outcomes or technical metrics."""
     achievement_patterns = [
         r"\b\d+(?:\.\d+)?\s?%",
-        r"\b\d+\s?(?:samples|records|rows|users|clients|models|modules)\b",
+        r"\b\d[\d,.]*\+?\s?[kKmM]?\s?(?:daily\s+|monthly\s+|active\s+)?"
+        r"(?:samples|records|rows|users|clients|customers|models|modules|"
+        r"requests|websites|projects|downloads|visitors|transactions|students)\b",
         r"\b\d+(?:-|\s)?fold\b",
         r"\b(?:increased|improved|reduced|decreased|achieved)\b.*?\b\d+",
         r"\b\d+(?:\.\d+)?\s?(?:seconds?|minutes?|hours?|days?)\b",
@@ -278,7 +280,7 @@ def extract_measurable_achievements(text: str) -> list[str]:
     results: list[str] = []
 
     for raw_line in text.splitlines():
-        line = raw_line.strip()
+        line = raw_line.strip().lstrip("-*•·▪–— ").strip()
 
         if len(line) < 8:
             continue

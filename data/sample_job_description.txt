@@ -1,0 +1,19 @@
+Junior Full Stack Developer
+
+We are looking for a Junior Full Stack Developer to join our product team.
+
+Responsibilities
+- Build and maintain web applications using React and TypeScript
+- Develop RESTful APIs with Node.js or Python (FastAPI / Django)
+- Work with PostgreSQL and Redis
+- Write automated tests and participate in code reviews
+- Deploy services with Docker on AWS
+
+Requirements
+- Bachelor's degree in Computer Engineering or a related field
+- Experience with JavaScript, TypeScript, React and Node.js
+- Familiarity with SQL databases, Git and CI/CD pipelines
+- Good communication skills and a collaborative mindset
+
+Nice to have
+- Kubernetes, GraphQL, experience with machine learning or NLP

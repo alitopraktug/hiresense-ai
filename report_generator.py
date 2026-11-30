@@ -69,6 +69,10 @@ def build_report_payload(result: dict[str, Any]) -> dict[str, Any]:
                     "semantic_score",
                     0,
                 ),
+                "similarity_method": result.get(
+                    "similarity_method",
+                    "sentence-bert",
+                ),
                 "required_skill_coverage_score": result.get(
                     "skill_coverage_score",
                     0,

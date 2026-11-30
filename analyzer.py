@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
-from typing import Any
+import math
+import re
+from collections import Counter
+from typing import TYPE_CHECKING, Any
 
-import numpy as np
-from sentence_transformers import SentenceTransformer
-from sklearn.metrics.pairwise import cosine_similarity
+if TYPE_CHECKING:  # heavy ML dependencies are imported lazily
+    import numpy as np
+    from sentence_transformers import SentenceTransformer
 
 from resume_parser import (
     build_resume_profile,
@@ -27,6 +30,8 @@ def load_embedding_model() -> SentenceTransformer:
     Streamlit caching will be added in app.py so the model is not loaded
     again after every interface interaction.
     """
+    from sentence_transformers import SentenceTransformer
+
     return SentenceTransformer(MODEL_NAME)
 
 
@@ -60,6 +65,8 @@ def create_document_embedding(
     Each text chunk is encoded separately. Chunk embeddings are averaged
     and normalized into a single document representation.
     """
+    import numpy as np
+
     chunks = _chunk_text(text)
 
     if not chunks:
@@ -88,6 +95,9 @@ def calculate_semantic_similarity(
     job_text: str,
 ) -> float:
     """Calculate semantic resume-job similarity as a 0-100 score."""
+    import numpy as np
+    from sklearn.metrics.pairwise import cosine_similarity
+
     resume_embedding = create_document_embedding(model, resume_text)
     job_embedding = create_document_embedding(model, job_text)
 
@@ -99,6 +109,43 @@ def calculate_semantic_similarity(
     similarity_score = float(np.clip(raw_similarity, 0.0, 1.0) * 100)
 
     return round(similarity_score, 2)
+
+
+_STOPWORDS = frozenset(
+    "a an and are as at be by for from has have in is it of on or our "
+    "that the this to we will with you your".split()
+)
+
+
+def calculate_lexical_similarity(resume_text: str, job_text: str) -> float:
+    """
+    Dependency-free TF-IDF cosine similarity as a 0-100 score.
+
+    Used when no embedding model is available (for example inside the
+    lightweight agent skill). Less accurate than Sentence-BERT, but fast
+    and fully deterministic.
+    """
+    def tokens(text: str) -> list[str]:
+        return [
+            t for t in re.findall(r"[a-z0-9+#.]+", text.lower())
+            if len(t) > 1 and t not in _STOPWORDS
+        ]
+
+    docs = [Counter(tokens(resume_text)), Counter(tokens(job_text))]
+    vocab = set(docs[0]) | set(docs[1])
+    if not vocab:
+        return 0.0
+
+    idf = {
+        term: math.log(3 / (1 + sum(term in d for d in docs))) + 1
+        for term in vocab
+    }
+    vectors = [{t: c * idf[t] for t, c in d.items()} for d in docs]
+    dot = sum(v * vectors[1].get(t, 0.0) for t, v in vectors[0].items())
+    norms = [math.sqrt(sum(v * v for v in vec.values())) for vec in vectors]
+    if not all(norms):
+        return 0.0
+    return round(dot / (norms[0] * norms[1]) * 100, 2)
 
 
 def calculate_skill_match(
@@ -310,7 +357,7 @@ def generate_job_match_recommendations(
 
 
 def analyze_resume_for_job(
-    model: SentenceTransformer,
+    model: SentenceTransformer | None,
     resume_text: str,
     job_text: str,
 ) -> dict[str, Any]:
@@ -329,11 +376,16 @@ def analyze_resume_for_job(
     job_skills_by_category = extract_skills(job_text)
     job_skills = flatten_skills(job_skills_by_category)
 
-    semantic_score = calculate_semantic_similarity(
-        model,
-        resume_text,
-        job_text,
-    )
+    if model is not None:
+        semantic_score = calculate_semantic_similarity(
+            model,
+            resume_text,
+            job_text,
+        )
+        similarity_method = "sentence-bert"
+    else:
+        semantic_score = calculate_lexical_similarity(resume_text, job_text)
+        similarity_method = "tf-idf"
 
     skill_match = calculate_skill_match(
         resume_profile["skills"],
@@ -379,7 +431,7 @@ def analyze_resume_for_job(
             "Content Quality": 15,
         }
 
-    overall_score = round(float(np.clip(overall_score, 0, 100)), 2)
+    overall_score = round(min(max(float(overall_score), 0.0), 100.0), 2)
 
     recommendations = generate_job_match_recommendations(
         resume_profile,
@@ -393,6 +445,7 @@ def analyze_resume_for_job(
         "overall_score": overall_score,
         "match_level": get_match_level(overall_score),
         "semantic_score": semantic_score,
+        "similarity_method": similarity_method,
         "skill_coverage_score": skill_match["skill_coverage_score"],
         "section_score": section_score,
         "content_quality_score": content_quality_score,

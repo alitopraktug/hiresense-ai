@@ -1,0 +1,38 @@
+Jane Doe
+Full Stack Developer
+jane.doe@example.com | github.com/janedoe | linkedin.com/in/janedoe
+
+PROFESSIONAL SUMMARY
+Final-year Computer Engineering student building full stack web applications
+with React, Node.js and Python. Interested in NLP and machine learning products.
+
+EDUCATION
+B.Sc. Computer Engineering, Example University, 2022 - 2026
+GPA: 3.4 / 4.0
+
+EXPERIENCE
+Full Stack Developer Intern, Example Tech (Remote), 2025 - Present
+- Developed REST APIs with Node.js and Express serving 5,000+ daily requests
+- Built React dashboards that reduced report preparation time by 40%
+- Wrote unit tests with Jest, increasing coverage from 35% to 80%
+
+Freelance Web Developer, 2023 - 2025
+- Designed and delivered 6 websites for UK small businesses using HTML, CSS and JavaScript
+- Improved Lighthouse performance scores by 30% through image and bundle optimization
+
+PROJECTS
+HireSense AI - Resume analysis with Sentence-BERT, Python, Streamlit
+- Implemented semantic resume-job matching using cosine similarity
+- Created a 100-point explainable CV scoring rubric
+
+Task Manager API - Python, FastAPI, PostgreSQL, Docker
+- Deployed a containerized API with CI/CD using GitHub Actions
+
+SKILLS
+Languages: Python, JavaScript, TypeScript, SQL
+Frameworks: React, Node.js, Express, FastAPI, Streamlit
+Tools: Git, Docker, PostgreSQL, MongoDB, AWS, Linux
+ML: scikit-learn, PyTorch, NLP, pandas, NumPy
+
+CERTIFICATIONS
+AWS Cloud Practitioner
