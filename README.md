@@ -85,6 +85,6 @@ Exported reports leave out the full CV, mail addresses and phone numbers. Name, 
 
 **Built with:** Python, Sentence Transformers, scikit-learn, Streamlit, Plotly, pypdf, pytest
 
-## License
+## Author
 
-[MIT License](LICENSE)
+[Ali Toprak Tuğtekin](https://github.com/alitopraktug), final-year Computer Engineering student. [MIT License](LICENSE)
